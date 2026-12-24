@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学生団体 × 個人 データベース型マッチング｜システム草案</title>
+<style>
+:root{--bg:#eef2f7;--ink:#172033;--muted:#5b6b82;--line:#dbe4ef;--blue:#2563eb;--cyan:#06b6d4;--green:#10b981;--amber:#f59e0b;--card:#fff;--soft:#f6f9fd;--radius:22px;--shadow:0 24px 70px rgba(23,32,51,.16)}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif;background:radial-gradient(900px 520px at 15% 0%,#dbeafe,transparent 60%),radial-gradient(800px 500px at 100% 100%,#ccfbf1,transparent 55%),var(--bg);color:var(--ink);overflow:hidden}
+.stage{min-height:100%;display:grid;place-items:center;padding:28px 28px 74px}
+.deck{position:relative;width:min(1280px,100%);aspect-ratio:16/9;max-height:calc(100vh - 110px);background:#fff;border:1px solid rgba(219,228,239,.9);border-radius:30px;box-shadow:var(--shadow);overflow:hidden}
+.slide{position:absolute;inset:0;padding:clamp(28px,4vw,58px);opacity:0;transform:translateX(34px) scale(.995);pointer-events:none;transition:opacity .45s ease,transform .45s ease;display:flex;flex-direction:column}
+.slide.active{opacity:1;transform:none;pointer-events:auto}
+.slide::before{content:"";position:absolute;inset:0 0 auto;height:8px;background:linear-gradient(90deg,var(--blue),var(--cyan),var(--green))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:13px;font-weight:800;letter-spacing:.04em}
+.badge::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--amber)}
+.kicker{color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.14em}
+h1{font-size:clamp(34px,4.6vw,62px);line-height:1.12;margin:8px 0 16px;letter-spacing:-.03em}
+h2{font-size:clamp(30px,3.8vw,50px);line-height:1.15;margin:4px 0 14px;letter-spacing:-.025em}
+.lead{font-size:clamp(17px,1.7vw,23px);line-height:1.65;color:#34445c;max-width:980px;margin:0}
+.accent{color:var(--blue)}.accent2{color:#0f9f7a}
+.grid{display:grid;gap:18px;margin-top:26px}.cols3{grid-template-columns:repeat(3,1fr)}.cols2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:0 10px 28px rgba(23,32,51,.06)}
+.card.soft{background:var(--soft)}.icon{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#eff6ff;font-size:23px;margin-bottom:14px}
+.card h3{margin:0 0 9px;font-size:20px}.card p,.card li{color:var(--muted);line-height:1.65;font-size:16px}.card p{margin:0}ul{margin:0;padding-left:1.15em}
+.hero{display:grid;grid-template-columns:1.25fr .75fr;gap:34px;align-items:center;flex:1}
+.visual{background:linear-gradient(145deg,#172554,#155e75);color:#fff;border-radius:28px;padding:28px;min-height:340px;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.node{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:18px;padding:16px}
+.node b{font-size:19px}.node span{display:block;color:#cbd5e1;font-size:14px;margin-top:3px}.link{text-align:center;font-size:24px;color:#67e8f9;line-height:1}
+.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:stretch;gap:12px;margin-top:24px}
+.step{background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:20px}.step small{color:var(--blue);font-weight:900;letter-spacing:.08em}
+.step h3{margin:8px 0;font-size:19px}.step p{margin:0;color:var(--muted);line-height:1.6;font-size:15px}
+.arrow{display:grid;place-items:center;color:var(--blue);font-size:26px;font-weight:900}
+.db{display:grid;grid-template-columns:1fr auto 1.15fr auto 1fr;align-items:center;gap:14px;margin-top:22px}
+.entity{border:1.5px solid #bfdbfe;background:#eff6ff;border-radius:20px;padding:20px;text-align:center}
+.entity.core{background:#172033;color:#fff;border-color:#172033}.entity h3{margin:0 0 8px;font-size:20px}.entity p{margin:0;color:inherit;opacity:.72;line-height:1.55;font-size:14px}
+.join{font-weight:900;color:var(--blue);text-align:center;font-size:14px}
+.note{margin-top:auto;padding:16px 20px;border-left:5px solid var(--amber);background:#fffbeb;border-radius:14px;color:#713f12;line-height:1.6;font-weight:650}
+.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:28px}
+.phase{position:relative;padding:22px;border-radius:22px;background:var(--soft);border:1px solid var(--line)}
+.phase::before{content:attr(data-no);display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--blue);color:#fff;font-weight:900;margin-bottom:16px}
+.phase h3{margin:0 0 9px;font-size:19px}.phase p{margin:0;color:var(--muted);line-height:1.65;font-size:15px}
+.controls{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:999px;padding:8px 10px;box-shadow:0 14px 36px rgba(23,32,51,.14);backdrop-filter:blur(12px);z-index:10}
+button{font:inherit;border:0;cursor:pointer}.nav{width:42px;height:42px;border-radius:50%;background:#172033;color:#fff;font-size:20px}.nav:disabled{opacity:.28;cursor:default}
+.dots{display:flex;gap:7px}.dot{width:9px;height:9px;border-radius:50%;background:#cbd5e1;padding:0}.dot.active{background:var(--blue);transform:scale(1.25)}
+.count{font-weight:800;color:var(--muted);min-width:52px;text-align:center}
+.progress{position:absolute;left:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--blue),var(--green));transition:width .35s ease;z-index:5}
+.hint{position:fixed;right:22px;bottom:26px;color:var(--muted);font-size:13px}
+@media(max-width:820px){body{overflow:auto}.stage{padding:14px 14px 82px}.deck{aspect-ratio:auto;min-height:calc(100vh - 105px);max-height:none}.slide{position:relative;display:none;padding:28px 22px}.slide.active{display:flex}.hero,.cols2,.cols3,.timeline{grid-template-columns:1fr}.flow,.db{grid-template-columns:1fr}.arrow,.join{transform:rotate(90deg)}.visual{min-height:auto}.hint{display:none}}
+</style>
+</head>
+<body>
+<main class="stage"><section class="deck" id="deck" aria-label="システム草案スライド">
+<article class="slide active">
+<div class="top"><span class="badge">システム草案（ドラフト）</span><span class="kicker">01 / SERVICE OVERVIEW</span></div>
+<div class="hero"><div>
+<h1>学生団体と個人を、<br><span class="accent">ひとつのデータベース</span>でつなぐ。</h1>
+<p class="lead">コミュニティ機能に固執せず、個人と学生団体を一元化するデータベース機能に特化した、データベース型マッチングサービスの草案です。</p>
+<div class="grid cols2">
+<div class="card soft"><h3>手間を減らす</h3><p>イベント参加時の自己紹介や名簿作成を、あらかじめ登録された情報で置き換える。</p></div>
+<div class="card soft"><h3>つながった状態で参加</h3><p>参加前にマッチングされた状態をつくり、当日の出会いを前に進める。</p></div>
+</div></div>
+<div class="visual" aria-label="関係図">
+<div class="node">👤<div><b>個人</b><span>キャリア・バックグラウンド・所属</span></div></div>
+<div class="link">⇅　紐づけ・マッチング</div>
+<div class="node">🏫<div><b>学生団体</b><span>活動内容・メンバー・参加イベント</span></div></div>
+<div class="link">⇅　検索・接続</div>
+<div class="node">🏢<div><b>企業・イベント</b><span>必要な人材像や参加者像との接続</span></div></div>
+</div></div></article>
+<article class="slide">
+<div class="top"><span class="badge">システム草案（ドラフト）</span><span class="kicker">02 / BACKGROUND &amp; ISSUES</span></div>
+<h2>なぜ今、<span class="accent">データとして残す仕組み</span>が必要か</h2>
+<p class="lead">学生団体は数が非常に多い一方で流動性が高く、情報が継続的に蓄積されにくい。だからこそ、団体だけでなく「個人」を軸にした設計が重要になります。</p>
+<div class="grid cols3">
+<div class="card"><div class="icon">🌊</div><h3>活動が止まりやすい</h3><p>受験・就活などをきっかけに活動が途切れ、データとしての価値が失われやすい。</p></div>
+<div class="card"><div class="icon">👀</div><h3>企業が見ているのは個人</h3><p>企業は団体自体との長期協業よりも、所属する個人のキャリアやバックグラウンドに関心を持っている。</p></div>
+<div class="card"><div class="icon">✍️</div><h3>入力負担が壁になる</h3><p>データ量を増やすには、入力の手間を減らし、登録する側に明確なインセンティブを与える必要がある。</p></div>
+</div>
+<div class="note">初期方針：まずは直接足を運ぶロビー活動で、近い範囲から登録を集め、使われるデータベースの土台をつくる。</div>
+</article>
+<article class="slide">
+<div class="top"><span class="badge">システム草案（ドラフト）</span><span class="kicker">03 / SYSTEM DRAFT</span></div>
+<h2>システム草案：<span class="accent2">登録 → 紐づけ → マッチング</span></h2>
+<div class="db">
+<div class="entity"><h3>個人プロフィール</h3><p>所属・関心・キャリア<br>バックグラウンド</p></div>
+<div class="join">所属関係<br>⇄</div>
+<div class="entity core"><h3>一元化データベース</h3><p>検索／タグ付け／名簿生成<br>マッチング条件の管理</p></div>
+<div class="join">参加・接続<br>⇄</div>
+<div class="entity"><h3>団体・イベント</h3><p>団体情報・メンバー<br>イベント参加者</p></div>
+</div>
+<div class="flow">
+<div class="step"><small>STEP 1</small><h3>かんたん登録</h3><p>必要最小限の入力で個人・団体プロフィールを作成。</p></div><div class="arrow">→</div>
+<div class="step"><small>STEP 2</small><h3>自動で紐づけ</h3><p>所属関係や参加履歴をデータとして蓄積・更新。</p></div><div class="arrow">→</div>
+<div class="step"><small>STEP 3</small><h3>事前マッチング</h3><p>イベント前に参加者同士・企業との接続候補を提示。</p></div><div class="arrow">→</div>
+<div class="step"><small>STEP 4</small><h3>当日をスムーズに</h3><p>自己紹介・名簿作成の手間を省き、交流に集中できる。</p></div>
+</div></article>
+<article class="slide">
+<div class="top"><span class="badge">システム草案（ドラフト）</span><span class="kicker">04 / VALIDATION STEPS</span></div>
+<h2>進め方・検証ステップ</h2>
+<p class="lead">いきなり大きく作らず、ニーズと支払い意欲を確かめながら、登録者母数と基本構造を同時に育てます。</p>
+<div class="timeline">
+<div class="phase" data-no="1"><h3>ニーズ調査</h3><p>企業・学生双方に、未開拓な理由、提供価値、支払い意欲を検証する。</p></div>
+<div class="phase" data-no="2"><h3>母数を広げる</h3><p>年明けのスモールイベントを通じて、登録者母数を拡大する。</p></div>
+<div class="phase" data-no="3"><h3>基本構造づくり</h3><p>アプリ／データベースの基本構造を設計し、最小構成から実装する。</p></div>
+<div class="phase" data-no="4"><h3>拡張を検討</h3><p>Webサービス内へのコミュニティ要素の組み込みを検討する。</p></div>
+</div>
+<div class="note">検証の焦点：登録の手間をどこまで減らせるか／登録側のインセンティブは何か／企業・学生の双方に継続利用の価値があるか。</div>
+</article>
+<div class="progress" id="progress"></div>
+</section></main>
+<nav class="controls" aria-label="スライド操作">
+<button class="nav" id="prev" aria-label="前のスライド">‹</button>
+<div class="dots" id="dots"></div><span class="count" id="count">1 / 4</span>
+<button class="nav" id="next" aria-label="次のスライド">›</button>
+</nav>
+<div class="hint">← → / Space / クリックでページ送り</div>
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+const dotsBox=document.getElementById('dots');
+const count=document.getElementById('count');
+const progress=document.getElementById('progress');
+const prev=document.getElementById('prev');
+const next=document.getElementById('next');
+let current=0;
+slides.forEach((_,i)=>{const d=document.createElement('button');d.className='dot';d.setAttribute('aria-label',(i+1)+'枚目へ');d.addEventListener('click',e=>{e.stopPropagation();go(i)});dotsBox.appendChild(d)});
+const dots=[...dotsBox.children];
+function go(i){current=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,j)=>s.classList.toggle('active',j===current));dots.forEach((d,j)=>d.classList.toggle('active',j===current));count.textContent=(current+1)+' / '+slides.length;progress.style.width=((current+1)/slides.length*100)+'%';prev.disabled=current===0;next.disabled=current===slides.length-1;location.hash='slide-'+(current+1)}
+prev.addEventListener('click',e=>{e.stopPropagation();go(current-1)});
+next.addEventListener('click',e=>{e.stopPropagation();go(current+1)});
+document.getElementById('deck').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();go(current+(e.clientX-r.left<r.width/2?-1:1))});
+addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown'].includes(e.key)){e.preventDefault();go(current+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(current-1)}if(e.key==='Home')go(0);if(e.key==='End')go(slides.length-1)});
+let startX=null;
+addEventListener('touchstart',e=>startX=e.touches[0].clientX,{passive:true});
+addEventListener('touchend',e=>{if(startX===null)return;const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>45)go(current+(dx<0?1:-1));startX=null},{passive:true});
+const initial=parseInt((location.hash.match(/slide-(\d+)/)||[])[1],10);
+go(Number.isFinite(initial)?initial-1:0);
+</script>
+</body>
+</html>
