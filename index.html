@@ -2,140 +2,127 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>学生団体 × 個人 データベース型マッチング｜システム草案</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142c35">
+<title>学生団体 × 個人｜データベース型マッチング システム草案 v2</title>
 <style>
-:root{--bg:#eef2f7;--ink:#172033;--muted:#5b6b82;--line:#dbe4ef;--blue:#2563eb;--cyan:#06b6d4;--green:#10b981;--amber:#f59e0b;--card:#fff;--soft:#f6f9fd;--radius:22px;--shadow:0 24px 70px rgba(23,32,51,.16)}
-*{box-sizing:border-box}html,body{margin:0;height:100%}
-body{font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif;background:radial-gradient(900px 520px at 15% 0%,#dbeafe,transparent 60%),radial-gradient(800px 500px at 100% 100%,#ccfbf1,transparent 55%),var(--bg);color:var(--ink);overflow:hidden}
-.stage{min-height:100%;display:grid;place-items:center;padding:28px 28px 74px}
-.deck{position:relative;width:min(1280px,100%);aspect-ratio:16/9;max-height:calc(100vh - 110px);background:#fff;border:1px solid rgba(219,228,239,.9);border-radius:30px;box-shadow:var(--shadow);overflow:hidden}
-.slide{position:absolute;inset:0;padding:clamp(28px,4vw,58px);opacity:0;transform:translateX(34px) scale(.995);pointer-events:none;transition:opacity .45s ease,transform .45s ease;display:flex;flex-direction:column}
-.slide.active{opacity:1;transform:none;pointer-events:auto}
-.slide::before{content:"";position:absolute;inset:0 0 auto;height:8px;background:linear-gradient(90deg,var(--blue),var(--cyan),var(--green))}
-.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}
-.badge{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:13px;font-weight:800;letter-spacing:.04em}
-.badge::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--amber)}
-.kicker{color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.14em}
-h1{font-size:clamp(34px,4.6vw,62px);line-height:1.12;margin:8px 0 16px;letter-spacing:-.03em}
-h2{font-size:clamp(30px,3.8vw,50px);line-height:1.15;margin:4px 0 14px;letter-spacing:-.025em}
-.lead{font-size:clamp(17px,1.7vw,23px);line-height:1.65;color:#34445c;max-width:980px;margin:0}
-.accent{color:var(--blue)}.accent2{color:#0f9f7a}
-.grid{display:grid;gap:18px;margin-top:26px}.cols3{grid-template-columns:repeat(3,1fr)}.cols2{grid-template-columns:repeat(2,1fr)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:0 10px 28px rgba(23,32,51,.06)}
-.card.soft{background:var(--soft)}.icon{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#eff6ff;font-size:23px;margin-bottom:14px}
-.card h3{margin:0 0 9px;font-size:20px}.card p,.card li{color:var(--muted);line-height:1.65;font-size:16px}.card p{margin:0}ul{margin:0;padding-left:1.15em}
-.hero{display:grid;grid-template-columns:1.25fr .75fr;gap:34px;align-items:center;flex:1}
-.visual{background:linear-gradient(145deg,#172554,#155e75);color:#fff;border-radius:28px;padding:28px;min-height:340px;display:flex;flex-direction:column;justify-content:center;gap:18px}
-.node{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:18px;padding:16px}
-.node b{font-size:19px}.node span{display:block;color:#cbd5e1;font-size:14px;margin-top:3px}.link{text-align:center;font-size:24px;color:#67e8f9;line-height:1}
-.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:stretch;gap:12px;margin-top:24px}
-.step{background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:20px}.step small{color:var(--blue);font-weight:900;letter-spacing:.08em}
-.step h3{margin:8px 0;font-size:19px}.step p{margin:0;color:var(--muted);line-height:1.6;font-size:15px}
-.arrow{display:grid;place-items:center;color:var(--blue);font-size:26px;font-weight:900}
-.db{display:grid;grid-template-columns:1fr auto 1.15fr auto 1fr;align-items:center;gap:14px;margin-top:22px}
-.entity{border:1.5px solid #bfdbfe;background:#eff6ff;border-radius:20px;padding:20px;text-align:center}
-.entity.core{background:#172033;color:#fff;border-color:#172033}.entity h3{margin:0 0 8px;font-size:20px}.entity p{margin:0;color:inherit;opacity:.72;line-height:1.55;font-size:14px}
-.join{font-weight:900;color:var(--blue);text-align:center;font-size:14px}
-.note{margin-top:auto;padding:16px 20px;border-left:5px solid var(--amber);background:#fffbeb;border-radius:14px;color:#713f12;line-height:1.6;font-weight:650}
-.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:28px}
-.phase{position:relative;padding:22px;border-radius:22px;background:var(--soft);border:1px solid var(--line)}
-.phase::before{content:attr(data-no);display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--blue);color:#fff;font-weight:900;margin-bottom:16px}
-.phase h3{margin:0 0 9px;font-size:19px}.phase p{margin:0;color:var(--muted);line-height:1.65;font-size:15px}
-.controls{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:999px;padding:8px 10px;box-shadow:0 14px 36px rgba(23,32,51,.14);backdrop-filter:blur(12px);z-index:10}
-button{font:inherit;border:0;cursor:pointer}.nav{width:42px;height:42px;border-radius:50%;background:#172033;color:#fff;font-size:20px}.nav:disabled{opacity:.28;cursor:default}
-.dots{display:flex;gap:7px}.dot{width:9px;height:9px;border-radius:50%;background:#cbd5e1;padding:0}.dot.active{background:var(--blue);transform:scale(1.25)}
-.count{font-weight:800;color:var(--muted);min-width:52px;text-align:center}
-.progress{position:absolute;left:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--blue),var(--green));transition:width .35s ease;z-index:5}
-.hint{position:fixed;right:22px;bottom:26px;color:var(--muted);font-size:13px}
-@media(max-width:820px){body{overflow:auto}.stage{padding:14px 14px 82px}.deck{aspect-ratio:auto;min-height:calc(100vh - 105px);max-height:none}.slide{position:relative;display:none;padding:28px 22px}.slide.active{display:flex}.hero,.cols2,.cols3,.timeline{grid-template-columns:1fr}.flow,.db{grid-template-columns:1fr}.arrow,.join{transform:rotate(90deg)}.visual{min-height:auto}.hint{display:none}}
+:root{--ink:#142c35;--muted:#50636b;--paper:#fcfbf6;--white:#fff;--line:#d3dfdb;--teal:#087e76;--deep:#05574f;--mint:#e4f4eb;--lime:#dfef9f;--blue:#eaf1ff;--shadow:0 24px 90px #0d30312a}
+*{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;font-family:"Noto Sans JP","Yu Gothic","Hiragino Kaku Gothic ProN",system-ui,sans-serif;color:var(--ink);background:#e9eee9}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #00a797;outline-offset:3px}a{color:var(--deep);text-underline-offset:3px}
+.stage{position:fixed;inset:0 0 60px;display:flex;align-items:center;justify-content:center;padding:14px}.frame{position:relative;width:1600px;height:900px;flex:none;transform:scale(var(--scale,1));box-shadow:var(--shadow);background:var(--paper);overflow:hidden}.slide{position:absolute;inset:0;padding:56px 70px 50px;display:flex;flex-direction:column;opacity:0;transform:translateX(24px);pointer-events:none;visibility:hidden;transition:opacity .24s ease,transform .24s ease,visibility .24s;overflow:hidden}.slide.active{opacity:1;visibility:visible;transform:none;pointer-events:auto;z-index:2}.slide.exit{transform:translateX(-24px)}.slide-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:27px;font-size:17px;color:var(--muted);letter-spacing:.03em;font-weight:600;gap:12px}.draft{font-weight:700;color:var(--teal);display:inline-flex;align-items:center;gap:9px}.draft:before{content:"";width:10px;height:10px;border:2px solid currentColor;border-radius:50%}.section{color:var(--muted);font-weight:650}.slide h1,.slide h2,.slide h3,.slide p{margin:0}.slide h2{font-size:53px;line-height:1.2;letter-spacing:-.035em;font-weight:800;margin-bottom:12px}.subtitle{color:var(--muted);font-size:24px;line-height:1.55}.slide-footer{margin-top:auto;display:flex;justify-content:space-between;align-items:end;gap:20px;font-size:15px;color:var(--muted)}.page-index{font-variant-numeric:tabular-nums;white-space:nowrap}.progress{position:absolute;z-index:5;bottom:0;left:0;height:5px;background:var(--teal);width:20%;transition:width .24s}
+.cover{background:var(--ink);color:white;padding:56px 70px 50px}.cover .draft{color:#9edecb}.cover .section,.cover .slide-footer{color:#c3d6d5}.cover-grid{flex:1;display:grid;grid-template-columns:1.06fr .94fr;align-items:center;gap:56px}.cover h1{font-size:76px;line-height:1.24;letter-spacing:-.04em;font-weight:850;word-break:keep-all}.cover h1 span{color:var(--lime)}.cover .lede{font-size:27px;color:#d4e3df;line-height:1.6;max-width:760px;margin-top:31px}.cover .focus{margin-top:34px;border-left:4px solid var(--lime);padding-left:20px;font-size:24px;font-weight:700;color:var(--lime)}.model{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:stretch;background:#22434a;border:1px solid #45656a;padding:27px;border-radius:25px;box-shadow:0 28px 48px #071a2950}.model .entity{padding:24px;background:#f9fbf5;border-radius:15px;color:var(--ink);min-height:145px}.entity .type{font-size:18px;font-weight:800;color:var(--teal);margin-bottom:17px}.entity strong{display:block;font-size:26px;line-height:1.25}.entity p{font-size:18px!important;color:var(--muted);margin-top:12px!important;line-height:1.5}.connection{grid-column:1/-1;display:flex;justify-content:center;align-items:center;height:44px;gap:18px;color:#bce6d9;font-weight:750;font-size:19px}.connection::before,.connection::after{content:"";height:1px;background:#78b9ad;flex:1}.model .database{grid-column:1/-1;background:var(--lime);border-radius:17px;padding:26px 30px;color:var(--ink);display:flex;gap:22px;align-items:center}.db-icon{width:58px;height:54px;border-radius:50%/25%;border:3px solid var(--ink);position:relative;flex:none}.db-icon:before,.db-icon:after{content:"";position:absolute;left:-3px;right:-3px;height:18px;border:3px solid var(--ink);border-radius:50%;top:-3px}.db-icon:after{top:17px;border-top:0}.database b{font-size:31px;display:block}.database small{font-size:19px;color:#344a38}.model .output{grid-column:1/-1;text-align:center;border-top:1px solid #527175;padding-top:22px;font-size:23px;color:#f0f7ef;font-weight:700}
+.reward-grid{display:grid;grid-template-columns:.82fr 61px 1.12fr 61px 1.12fr;margin-top:35px;align-items:stretch;height:395px;gap:13px}.arrow{display:flex;align-items:center;justify-content:center;color:var(--teal);font-size:38px;font-weight:500}.panel{min-width:0;border:1.5px solid var(--line);border-radius:20px;background:white;padding:25px 27px}.panel-title{font-size:21px;font-weight:800;color:var(--teal);margin-bottom:12px}.panel h3{font-size:32px;letter-spacing:-.03em;line-height:1.25;margin-bottom:13px}.panel p{font-size:21px;line-height:1.5;color:var(--muted)}.field-list{margin-top:26px;display:grid;gap:10px}.field-list div{font-size:18px;background:#f3f6f2;color:var(--ink);border-radius:8px;padding:10px 13px}.profile-preview{margin-top:18px;border-radius:14px;background:var(--ink);color:#fff;padding:19px 20px}.profile-head{display:flex;align-items:center;gap:13px}.avatar{background:var(--lime);color:var(--ink);border-radius:50%;width:46px;height:46px;display:grid;place-items:center;flex:none;font-size:21px;font-weight:800}.profile-head b{font-size:23px;display:block}.profile-head small{font-size:16px;color:#cde3d9}.tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}.tag{background:#eaf2ec;color:#24534e;border:1px solid #cee0d7;border-radius:7px;padding:5px 9px;font-size:17px;line-height:1.35;font-weight:700}.profile-preview .tag{background:#31535a;color:#d4efdf;border-color:#57767b}.card-action{font-size:17px!important;color:#c9dfd8!important;margin-top:12px!important}.candidate{margin-top:12px;border:1px solid var(--line);background:#f6f9f5;border-radius:12px;padding:12px 15px}.candidate strong{font-size:21px;display:block;line-height:1.3}.candidate span{display:block;margin-top:5px;color:var(--muted);font-size:17px;line-height:1.5}.value-bar{display:grid;grid-template-columns:1fr 1fr;gap:18px;background:var(--mint);border-radius:16px;padding:19px 26px;margin-top:24px}.value-bar b{display:block;font-size:21px;color:var(--deep);margin-bottom:5px}.value-bar p{font-size:19px;color:var(--ink);line-height:1.5}
+.preview-layout{display:grid;grid-template-columns:1.02fr 1fr;gap:24px;margin-top:25px;flex:1;min-height:0;align-items:stretch;margin-bottom:18px}.preview-box{background:white;border:1.5px solid var(--line);border-radius:20px;padding:24px 28px;min-width:0;display:flex;flex-direction:column;gap:13px}.preview-title{font-size:23px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:12px}.demo-label{font-size:15px;color:var(--muted);font-weight:600;white-space:nowrap}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px 17px}.field{min-width:0}.field.full{grid-column:1/-1}.field label{display:block;font-size:17px;font-weight:700;margin-bottom:7px}.field input,.field select{width:100%;font-size:20px;padding:11px 12px;color:var(--ink);border:1px solid #b9cbc4;border-radius:8px;background:#f8faf7;height:53px}.form-actions{display:flex;align-items:center;gap:16px;margin-top:auto}.submit{border:0;border-radius:9px;background:var(--teal);color:#fff;padding:15px 21px;font-weight:750;font-size:21px;flex:1}.submit:hover{background:var(--deep)}.consent-line{font-size:17px;color:var(--muted);display:flex;align-items:flex-start;gap:9px;line-height:1.45}.consent-line input{height:19px;width:19px;flex:none;margin-top:3px;accent-color:var(--teal)}.helper{font-size:15px;line-height:1.45;color:var(--muted)}.result-box{background:#edf5ed}.result-box .profile-preview{margin:0;padding:21px 24px}.result-box .profile-head b{font-size:26px}.result-box .profile-head small{font-size:17px}.result-box .avatar{width:60px;height:60px;font-size:28px}.result-box .tags{margin-top:17px}.result-box .tag{font-size:18px}.result-label{font-size:19px;font-weight:800;margin-top:4px}.result-candidates{display:grid;gap:7px}.result-candidates .candidate{margin:0;background:white;padding:11px 15px;display:flex;align-items:center;justify-content:space-between;gap:15px}.candidate-type{font-size:16px!important;color:var(--teal)!important;font-weight:750;flex:none}.result-note{font-size:17px;color:var(--muted);line-height:1.45;margin-top:auto!important}
+.flow-strip{display:grid;grid-template-columns:1fr 34px 1fr 34px 1fr 34px 1fr;gap:10px;margin-top:28px;align-items:stretch}.flow-step{padding:17px 16px 14px;border:1px solid var(--line);border-radius:12px;background:white}.flow-step b{display:block;color:var(--teal);font-size:23px;margin-bottom:5px}.flow-step p{font-size:17px;line-height:1.5;color:var(--muted)}.flow-strip .arrow{font-size:28px}.storage-layout{display:grid;grid-template-columns:1.06fr .94fr;gap:24px;margin-top:24px;min-height:0}.storage-block{border:1px solid var(--line);background:white;border-radius:15px;padding:20px 23px}.storage-block h3{font-size:25px;margin-bottom:14px}.schema{display:grid;grid-template-columns:1fr 24px 1.05fr 24px 1fr;gap:4px;align-items:stretch}.schema-card{background:#f4f7f3;border:1px solid var(--line);border-radius:9px;padding:13px}.schema-card.core{background:var(--ink);color:#fff;border-color:var(--ink)}.schema-card strong{font-size:19px;line-height:1.4;display:block}.schema-card p{font-size:15px;line-height:1.45;color:inherit;margin-top:6px;opacity:.8}.schema-link{display:grid;place-items:center;font-size:23px;color:var(--teal)}.schema-sub{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}.schema-sub div{font-size:16px;line-height:1.5;padding:10px 12px;background:var(--mint);border-radius:8px;color:var(--deep)}.schema-sub b{display:block;font-size:18px}.rules{display:grid;gap:12px}.rule{display:grid;grid-template-columns:116px 1fr;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px;align-items:start}.rule:last-child{border:0;padding-bottom:0}.rule b{font-size:18px;color:var(--deep)}.rule p{font-size:18px;color:var(--muted);line-height:1.45}.feedback{background:var(--mint);color:var(--ink);padding:15px 21px;border-radius:12px;margin-top:20px;font-size:20px;line-height:1.45;display:flex;align-items:center;gap:20px}.feedback b{color:var(--deep);white-space:nowrap}
+.roadmap{display:grid;grid-template-columns:repeat(3,1fr);gap:19px;margin-top:28px}.phase{border-top:5px solid var(--teal);background:#fff;border-radius:13px;border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:23px 25px;display:flex;flex-direction:column;min-height:385px}.phase .stage-label{font-size:17px;font-weight:800;color:var(--teal);letter-spacing:.05em}.phase h3{font-size:31px;line-height:1.25;margin:10px 0 13px}.phase .stack{font-size:22px;line-height:1.5;color:var(--ink);font-weight:700;padding-bottom:13px;border-bottom:1px solid var(--line)}.phase .desc{font-size:19px;line-height:1.55;margin-top:13px;color:var(--muted)}.phase .next{background:var(--mint);margin-top:auto;padding:13px 14px;border-radius:8px;font-size:18px;line-height:1.45;color:var(--deep)}.phase .next b{display:block;font-size:16px;margin-bottom:4px}.cost-note{margin-top:19px;padding:17px 21px;background:#f5ecd3;border-radius:10px;color:#533e16;font-size:19px;line-height:1.5}.source-links{font-size:15px;line-height:1.5;margin-top:17px;color:var(--muted)}.source-links a{white-space:nowrap}
+.controls{height:60px;position:fixed;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:11px;background:#e9eee9;z-index:10}.nav-btn,.fs{height:39px;background:white;color:var(--ink);border:1px solid #c0d0c7;border-radius:8px;padding:0 17px;font-size:17px;font-weight:700}.nav-btn:hover,.fs:hover{background:var(--mint)}.nav-btn:disabled{opacity:.4;cursor:default}.count{font-size:16px;font-weight:800;min-width:56px;text-align:center;font-variant-numeric:tabular-nums}.dots{display:flex;gap:8px}.dot{border:none;border-radius:50%;background:#afc2b9;width:12px;height:12px;padding:0}.dot.active{background:var(--teal);box-shadow:0 0 0 3px #b7dbcd}.hint{position:fixed;right:18px;bottom:20px;font-size:13px;color:var(--muted);z-index:11}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:640px) and (orientation:portrait){
+.stage{position:relative;inset:auto;padding:8px 8px 72px;display:block}.frame{width:100%;height:auto;transform:none!important;overflow:visible;border-radius:12px}.slide{position:relative;display:none;inset:auto;visibility:visible;opacity:1;transform:none!important;overflow:visible;padding:22px 20px 30px;min-height:calc(100vh - 90px);border-radius:12px}.slide.active{display:flex}.slide-header{font-size:12px;margin-bottom:22px}.slide h2{font-size:30px;line-height:1.3;margin-bottom:9px}.subtitle{font-size:16px}.cover-grid,.reward-grid,.preview-layout,.storage-layout,.roadmap,.value-bar{grid-template-columns:1fr;gap:13px;height:auto;margin-bottom:16px}.cover h1{font-size:42px;line-height:1.2;word-break:normal}.cover .lede{font-size:19px;margin-top:19px}.cover .focus{font-size:17px;margin-top:21px}.model{padding:16px;gap:10px;margin-top:8px}.model .entity{padding:14px;min-height:120px}.entity .type{font-size:13px;margin-bottom:9px}.entity strong{font-size:19px}.entity p{font-size:13px!important}.connection{font-size:14px;height:28px}.model .database{padding:16px}.database b{font-size:22px}.database small{font-size:14px}.db-icon{width:45px;height:44px}.model .output{font-size:15px;padding-top:12px}.reward-grid{margin-top:18px}.arrow{font-size:25px;transform:rotate(90deg);height:25px}.panel,.preview-box,.storage-block,.phase{padding:18px}.panel-title{font-size:15px}.panel h3,.phase h3{font-size:24px}.panel p,.phase .desc{font-size:16px}.field-list{margin-top:13px}.field-list div{font-size:16px}.value-bar{padding:15px}.value-bar b{font-size:17px}.value-bar p{font-size:15px}.preview-layout{margin-top:18px}.preview-title{font-size:18px}.demo-label{font-size:12px}.form-grid{gap:12px}.field label{font-size:13px}.field input,.field select{font-size:15px;height:43px;padding:9px}.consent-line{font-size:13px}.submit{font-size:16px}.result-box .profile-head b{font-size:21px}.result-box .profile-head small{font-size:14px}.result-note,.helper{font-size:13px}.candidate strong{font-size:17px}.candidate span{font-size:14px}.candidate-type{font-size:13px!important}.result-box .tag,.tag{font-size:14px}.flow-strip{grid-template-columns:1fr;gap:6px;margin-top:18px}.flow-step b{font-size:18px}.flow-step p{font-size:15px}.storage-layout{margin-top:15px}.schema{grid-template-columns:1fr;gap:5px}.schema-link{transform:rotate(90deg)}.schema-card{padding:9px}.schema-card strong{font-size:17px}.schema-card p{font-size:14px}.schema-sub{grid-template-columns:1fr}.schema-sub div{font-size:14px}.storage-block h3{font-size:20px}.rule{grid-template-columns:85px 1fr}.rule b,.rule p{font-size:14px}.feedback{font-size:15px;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:12px}.roadmap{margin-top:18px}.phase{min-height:auto}.phase .stage-label{font-size:14px}.phase .stack{font-size:17px}.phase .next{margin-top:14px;font-size:15px}.cost-note{font-size:14px;margin-top:0}.source-links,.slide-footer{font-size:12px}.slide-footer{margin-top:18px}.controls{gap:8px}.nav-btn,.fs{font-size:14px;padding:0 11px}.dots{gap:6px}.dot{width:10px;height:10px}.hint{display:none}.progress{border-radius:0 0 0 12px}.fs{display:none}}
+@media(max-height:500px) and (orientation:landscape){.stage{bottom:42px;padding:4px}.controls{height:42px}.nav-btn,.fs{height:32px;font-size:13px}.hint{display:none}}
 </style>
 </head>
 <body>
-<main class="stage"><section class="deck" id="deck" aria-label="システム草案スライド">
-<article class="slide active">
-<div class="top"><span class="badge">システム草案（ドラフト）</span><span class="kicker">01 / SERVICE OVERVIEW</span></div>
-<div class="hero"><div>
-<h1>学生団体と個人を、<br><span class="accent">ひとつのデータベース</span>でつなぐ。</h1>
-<p class="lead">コミュニティ機能に固執せず、個人と学生団体を一元化するデータベース機能に特化した、データベース型マッチングサービスの草案です。</p>
-<div class="grid cols2">
-<div class="card soft"><h3>手間を減らす</h3><p>イベント参加時の自己紹介や名簿作成を、あらかじめ登録された情報で置き換える。</p></div>
-<div class="card soft"><h3>つながった状態で参加</h3><p>参加前にマッチングされた状態をつくり、当日の出会いを前に進める。</p></div>
-</div></div>
-<div class="visual" aria-label="関係図">
-<div class="node">👤<div><b>個人</b><span>キャリア・バックグラウンド・所属</span></div></div>
-<div class="link">⇅　紐づけ・マッチング</div>
-<div class="node">🏫<div><b>学生団体</b><span>活動内容・メンバー・参加イベント</span></div></div>
-<div class="link">⇅　検索・接続</div>
-<div class="node">🏢<div><b>企業・イベント</b><span>必要な人材像や参加者像との接続</span></div></div>
-</div></div></article>
-<article class="slide">
-<div class="top"><span class="badge">システム草案（ドラフト）</span><span class="kicker">02 / BACKGROUND &amp; ISSUES</span></div>
-<h2>なぜ今、<span class="accent">データとして残す仕組み</span>が必要か</h2>
-<p class="lead">学生団体は数が非常に多い一方で流動性が高く、情報が継続的に蓄積されにくい。だからこそ、団体だけでなく「個人」を軸にした設計が重要になります。</p>
-<div class="grid cols3">
-<div class="card"><div class="icon">🌊</div><h3>活動が止まりやすい</h3><p>受験・就活などをきっかけに活動が途切れ、データとしての価値が失われやすい。</p></div>
-<div class="card"><div class="icon">👀</div><h3>企業が見ているのは個人</h3><p>企業は団体自体との長期協業よりも、所属する個人のキャリアやバックグラウンドに関心を持っている。</p></div>
-<div class="card"><div class="icon">✍️</div><h3>入力負担が壁になる</h3><p>データ量を増やすには、入力の手間を減らし、登録する側に明確なインセンティブを与える必要がある。</p></div>
-</div>
-<div class="note">初期方針：まずは直接足を運ぶロビー活動で、近い範囲から登録を集め、使われるデータベースの土台をつくる。</div>
-</article>
-<article class="slide">
-<div class="top"><span class="badge">システム草案（ドラフト）</span><span class="kicker">03 / SYSTEM DRAFT</span></div>
-<h2>システム草案：<span class="accent2">登録 → 紐づけ → マッチング</span></h2>
-<div class="db">
-<div class="entity"><h3>個人プロフィール</h3><p>所属・関心・キャリア<br>バックグラウンド</p></div>
-<div class="join">所属関係<br>⇄</div>
-<div class="entity core"><h3>一元化データベース</h3><p>検索／タグ付け／名簿生成<br>マッチング条件の管理</p></div>
-<div class="join">参加・接続<br>⇄</div>
-<div class="entity"><h3>団体・イベント</h3><p>団体情報・メンバー<br>イベント参加者</p></div>
-</div>
-<div class="flow">
-<div class="step"><small>STEP 1</small><h3>かんたん登録</h3><p>必要最小限の入力で個人・団体プロフィールを作成。</p></div><div class="arrow">→</div>
-<div class="step"><small>STEP 2</small><h3>自動で紐づけ</h3><p>所属関係や参加履歴をデータとして蓄積・更新。</p></div><div class="arrow">→</div>
-<div class="step"><small>STEP 3</small><h3>事前マッチング</h3><p>イベント前に参加者同士・企業との接続候補を提示。</p></div><div class="arrow">→</div>
-<div class="step"><small>STEP 4</small><h3>当日をスムーズに</h3><p>自己紹介・名簿作成の手間を省き、交流に集中できる。</p></div>
-</div></article>
-<article class="slide">
-<div class="top"><span class="badge">システム草案（ドラフト）</span><span class="kicker">04 / VALIDATION STEPS</span></div>
-<h2>進め方・検証ステップ</h2>
-<p class="lead">いきなり大きく作らず、ニーズと支払い意欲を確かめながら、登録者母数と基本構造を同時に育てます。</p>
-<div class="timeline">
-<div class="phase" data-no="1"><h3>ニーズ調査</h3><p>企業・学生双方に、未開拓な理由、提供価値、支払い意欲を検証する。</p></div>
-<div class="phase" data-no="2"><h3>母数を広げる</h3><p>年明けのスモールイベントを通じて、登録者母数を拡大する。</p></div>
-<div class="phase" data-no="3"><h3>基本構造づくり</h3><p>アプリ／データベースの基本構造を設計し、最小構成から実装する。</p></div>
-<div class="phase" data-no="4"><h3>拡張を検討</h3><p>Webサービス内へのコミュニティ要素の組み込みを検討する。</p></div>
-</div>
-<div class="note">検証の焦点：登録の手間をどこまで減らせるか／登録側のインセンティブは何か／企業・学生の双方に継続利用の価値があるか。</div>
-</article>
+<main class="stage"><div class="frame" id="deck" aria-label="学生団体と個人を一元化するデータベース型マッチングのスライド">
+<section class="slide cover active" aria-labelledby="title1" id="slide-1">
+ <header class="slide-header"><span class="draft">システム草案（ドラフト）</span><span class="section">サービス構想</span></header>
+ <div class="cover-grid"><div><h1 id="title1">学生団体と個人を<br><span>データベース</span>で<br>つなぐ</h1><p class="lede">一度の登録で、プロフィール作成・事前マッチング・イベント参加をつなげるサービス構想。</p><p class="focus">初期はコミュニティ機能よりデータの蓄積を優先</p></div>
+ <div class="model" aria-label="個人と学生団体のデータを一元化する構造"><div class="entity"><div class="type">個人</div><strong>活動・関心・スキル</strong><p>所属履歴と参加目的</p></div><div class="entity"><div class="type">学生団体</div><strong>活動・募集情報</strong><p>メンバーとイベント</p></div><div class="connection">共通IDで所属・参加を紐づけ</div><div class="database"><span class="db-icon" aria-hidden="true"></span><div><b>一元化データベース</b><small>検索・照合・更新を一か所で管理</small></div></div><div class="output">事前マッチング・参加者情報の活用</div></div></div>
+ <footer class="slide-footer"><span>学生団体 × 個人　サービス設計案 / 2026.12.25</span><span class="page-index">01 / 05</span></footer>
+</section>
+<section class="slide" aria-labelledby="title2" id="slide-2">
+ <header class="slide-header"><span class="draft">システム草案（ドラフト）</span><span class="section">登録インセンティブ</span></header>
+ <h2 id="title2">登録直後に、プロフィールと出会いの候補が返る</h2><p class="subtitle">入力した情報をすぐに使える成果物へ変換し、登録する理由をつくる。</p>
+ <div class="reward-grid">
+ <div class="panel"><div class="panel-title">入力</div><h3>最小限の登録</h3><p>個人・学生団体の基本情報を入力。</p><div class="field-list"><div>所属・活動</div><div>関心領域・得意なこと</div><div>参加目的・求める相手</div></div></div>
+ <div class="arrow" aria-hidden="true">→</div>
+ <div class="panel"><div class="panel-title">即時受け取れる①</div><h3>プロフィールカード</h3><p>自己紹介やイベントで再利用できる。</p><div class="profile-preview"><div class="profile-head"><div class="avatar">A</div><div><b>学生 A</b><small>大学 1年 / 個人</small></div></div><div class="tags"><span class="tag">企画</span><span class="tag">AI</span></div><p class="card-action">共有範囲を自分で選べる設計</p></div></div>
+ <div class="arrow" aria-hidden="true">→</div>
+ <div class="panel"><div class="panel-title">即時受け取れる②</div><h3>事前マッチング候補</h3><p>共通点・募集条件から候補と理由を表示。</p><div class="candidate"><strong>学生団体 A</strong><span>企画メンバー募集と関心が一致</span></div><div class="candidate"><strong>学生 B</strong><span>AIに関心、交流目的が一致</span></div></div>
+ </div>
+ <div class="value-bar"><div><b>個人のメリット</b><p>自己紹介の手間を減らし、会うべき人・団体を事前に把握。</p></div><div><b>団体のメリット</b><p>団体カードの再利用、募集候補の発見、イベント名簿の準備。</p></div></div>
+ <footer class="slide-footer"><span>候補が少ない場合は条件調整・後日の通知を提案。候補提示は本人同意済みの情報のみ。表示例は架空です。</span><span class="page-index">02 / 05</span></footer>
+</section>
+<section class="slide" aria-labelledby="title3" id="slide-3">
+ <header class="slide-header"><span class="draft">システム草案（ドラフト）</span><span class="section">個人登録の画面イメージ</span></header>
+ <h2 id="title3">入力から結果表示までを一画面で体験</h2><p class="subtitle">選択肢を変えて「結果をプレビュー」を押すと、架空プロフィールと候補が切り替わります。</p>
+ <div class="preview-layout" data-interactive>
+ <form class="preview-box" id="demoForm"><div class="preview-title">個人プロフィール登録 <span class="demo-label">操作できるデモ</span></div>
+ <div class="form-grid">
+ <div class="field"><label for="demoName">表示名</label><select id="demoName"><option>学生 A</option><option>学生 C</option><option>学生 D</option></select></div>
+ <div class="field"><label for="demoYear">所属・学年</label><select id="demoYear"><option>大学 1年</option><option>大学 2年</option><option>大学 3年</option><option>大学 4年</option></select></div>
+ <div class="field"><label for="demoInterest">関心領域</label><select id="demoInterest"><option>生成AI</option><option>社会課題</option><option>エンタメ</option><option>地域活性</option></select></div>
+ <div class="field"><label for="demoSkill">得意・挑戦したいこと</label><select id="demoSkill"><option>イベント企画</option><option>広報・デザイン</option><option>開発・分析</option></select></div>
+ <div class="field full"><label for="demoGoal">今回の目的</label><select id="demoGoal"><option>活動仲間を探す</option><option>団体に参加する</option><option>イベントで交流する</option></select></div>
+ </div><label class="consent-line"><input type="checkbox" id="demoConsent" checked>選択した項目を候補提示に利用することに同意（デモ）</label><p class="helper">本番は連絡先を非公開とし、公開範囲・撤回を管理する。</p>
+ <div class="form-actions"><button class="submit" type="submit">結果をプレビュー</button></div>
+ </form>
+ <div class="preview-box result-box" aria-live="polite"><div class="preview-title">あなたが受け取るもの <span class="demo-label">サンプルデータ</span></div>
+ <div class="profile-preview"><div class="profile-head"><div class="avatar" id="resultAvatar">A</div><div><b id="resultName">学生 A</b><small id="resultYear">大学 1年 / 個人</small></div></div><div class="tags"><span class="tag" id="resultInterest">生成AI</span><span class="tag" id="resultSkill">イベント企画</span></div><p class="card-action" id="resultGoal">活動仲間を探す</p></div>
+ <div class="result-label">事前マッチング候補</div>
+ <div class="result-candidates" id="resultCandidates"></div>
+ <p class="result-note" id="resultNote">候補を確認し、双方合意のうえで接続する想定です。</p>
+ </div></div>
+ <footer class="slide-footer"><span>設計プレビュー：この画面は架空の選択肢のみを使用し、外部送信・保存を行いません。</span><span class="page-index">03 / 05</span></footer>
+</section>
+<section class="slide" aria-labelledby="title4" id="slide-4">
+ <header class="slide-header"><span class="draft">システム草案（ドラフト）</span><span class="section">データ管理・蓄積</span></header>
+ <h2 id="title4">登録・所属・参加履歴を共通IDで蓄積</h2><p class="subtitle">団体が活動を休止しても、本人の同意の範囲で個人プロフィールや履歴を更新・再利用できる。</p>
+ <div class="flow-strip">
+ <div class="flow-step"><b>登録を集める</b><p>団体への直接訪問、紹介、イベント申込時のQR</p></div><div class="arrow" aria-hidden="true">→</div>
+ <div class="flow-step"><b>整形・確認</b><p>タグ統一、ID採番、重複確認、公開同意の記録</p></div><div class="arrow" aria-hidden="true">→</div>
+ <div class="flow-step"><b>照合・提示</b><p>参加イベント・公開範囲で絞り、関心や募集条件で比較</p></div><div class="arrow" aria-hidden="true">→</div>
+ <div class="flow-step"><b>利用後に更新</b><p>所属変更、参加履歴、候補の反応を記録</p></div></div>
+ <div class="storage-layout">
+ <div class="storage-block"><h3>データベースの構造（案）</h3><div class="schema">
+ <div class="schema-card"><strong>個人DB</strong><p>個人ID<br>所属・関心・スキル</p></div><div class="schema-link" aria-hidden="true">↔</div><div class="schema-card core"><strong>所属DB</strong><p>個人ID × 団体ID<br>役割・在籍期間</p></div><div class="schema-link" aria-hidden="true">↔</div><div class="schema-card"><strong>団体DB</strong><p>団体ID<br>活動・募集条件</p></div></div><div class="schema-sub"><div><b>イベントDB</b>イベントID・開催情報</div><div><b>参加履歴DB</b>イベントID × 個人ID</div><div><b>接続履歴DB</b>候補・申請・成立状況</div></div></div>
+ <div class="storage-block"><h3>運用・アクセス権</h3><div class="rules">
+ <div class="rule"><b>本人</b><p>自分の情報を更新・削除、公開範囲や同意を変更。</p></div>
+ <div class="rule"><b>運営者</b><p>重複確認・団体確認・権限管理。連絡先は非公開で分離。</p></div>
+ <div class="rule"><b>登録者・企業</b><p>本人が同意した範囲のみ閲覧。個人情報の一括公開は行わない。</p></div>
+ </div></div></div>
+ <div class="feedback"><b>蓄積の循環</b><span>次回のイベントで既存プロフィールを再利用。候補に対する反応を記録し、照合条件の改善に活かす。</span></div>
+ <footer class="slide-footer"><span>登録件数だけでなく、登録完了率・候補表示率・接続成立率・再利用率を検証する設計。</span><span class="page-index">04 / 05</span></footer>
+</section>
+<section class="slide" aria-labelledby="title5" id="slide-5">
+ <header class="slide-header"><span class="draft">システム草案（ドラフト）</span><span class="section">無料優先の段階スキーム</span></header>
+ <h2 id="title5">月額0円を目指し、必要になった機能だけ増やす</h2><p class="subtitle">高価なAIやアプリ開発より、まず登録体験とマッチング価値を検証する。</p>
+ <div class="roadmap">
+ <div class="phase"><span class="stage-label">段階 1　画面検証</span><h3>プロトタイプ</h3><div class="stack">HTML / CSS / JavaScript<br>GitHub Pages</div><p class="desc">架空データで登録・カード・候補表示を試す。学生と団体へのヒアリングで入力項目を絞る。</p><div class="next"><b>次へ進む条件</b>登録メリットと必要項目が確認できる</div></div>
+ <div class="phase"><span class="stage-label">段階 2　小規模試験</span><h3>無料の実運用MVP</h3><div class="stack">Google Apps Script<br>Google Sheets（非公開）</div><p class="desc">招待制のWebフォーム、サーバー側の照合、即時結果表示。タグ一致ベースで運用、CSVで移行できる形に。</p><div class="next"><b>次へ進む条件</b>継続利用を確認し、権限・処理性能が課題になる</div></div>
+ <div class="phase"><span class="stage-label">段階 3　拡張</span><h3>Webサービスへ</h3><div class="stack">Supabase Free（DB・認証）<br>Cloudflare Pages（静的UI）</div><p class="desc">個人・団体の関係DBとログインを実装。閲覧権限をRLSで制限し、候補検索・参加履歴を提供。</p><div class="next"><b>有料化を判断する条件</b>上限・稼働率・バックアップ要件に達した時点</div></div>
+ </div>
+ <div class="cost-note"><b>費用の前提：</b> 無料枠・標準URL・既存アカウントで試験運用。Apps Scriptには実行上限、Supabase FreeにはDB 500MB・休止条件あり。ドメイン、メール、バックアップ、保守の必要性に応じて別途費用を検討。</div>
+ <p class="source-links">公式情報（2026年12月25日確認）： <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages" target="_blank" rel="noopener noreferrer">GitHub Pages</a> ／ <a href="https://developers.google.com/apps-script/guides/services/quotas" target="_blank" rel="noopener noreferrer">Apps Script の上限</a> ／ <a href="https://supabase.com/pricing" target="_blank" rel="noopener noreferrer">Supabase 料金</a> ／ <a href="https://developers.cloudflare.com/pages/functions/pricing/" target="_blank" rel="noopener noreferrer">Cloudflare Pages 料金</a></p>
+ <footer class="slide-footer"><span>本資料は実装計画案です。無料枠の条件は変更されるため、本番公開前に再確認。</span><span class="page-index">05 / 05</span></footer>
+</section>
 <div class="progress" id="progress"></div>
-</section></main>
-<nav class="controls" aria-label="スライド操作">
-<button class="nav" id="prev" aria-label="前のスライド">‹</button>
-<div class="dots" id="dots"></div><span class="count" id="count">1 / 4</span>
-<button class="nav" id="next" aria-label="次のスライド">›</button>
-</nav>
+</div></main>
+<nav class="controls" aria-label="スライド操作"><button id="prev" class="nav-btn" aria-label="前へ">← 前へ</button><div class="dots" id="dots"></div><span class="count" id="count" aria-live="polite">1 / 5</span><button id="next" class="nav-btn" aria-label="次へ">次へ →</button><button class="fs" id="fs" aria-label="全画面">全画面</button></nav>
 <div class="hint">← → / Space / クリックでページ送り</div>
 <script>
-const slides=[...document.querySelectorAll('.slide')];
-const dotsBox=document.getElementById('dots');
-const count=document.getElementById('count');
-const progress=document.getElementById('progress');
-const prev=document.getElementById('prev');
-const next=document.getElementById('next');
+(function(){
+const deck=document.getElementById('deck'), slides=Array.from(deck.querySelectorAll('.slide')), dots=document.getElementById('dots'), count=document.getElementById('count'), progress=document.getElementById('progress'), prev=document.getElementById('prev'), next=document.getElementById('next'), fs=document.getElementById('fs');
 let current=0;
-slides.forEach((_,i)=>{const d=document.createElement('button');d.className='dot';d.setAttribute('aria-label',(i+1)+'枚目へ');d.addEventListener('click',e=>{e.stopPropagation();go(i)});dotsBox.appendChild(d)});
-const dots=[...dotsBox.children];
-function go(i){current=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,j)=>s.classList.toggle('active',j===current));dots.forEach((d,j)=>d.classList.toggle('active',j===current));count.textContent=(current+1)+' / '+slides.length;progress.style.width=((current+1)/slides.length*100)+'%';prev.disabled=current===0;next.disabled=current===slides.length-1;location.hash='slide-'+(current+1)}
-prev.addEventListener('click',e=>{e.stopPropagation();go(current-1)});
-next.addEventListener('click',e=>{e.stopPropagation();go(current+1)});
-document.getElementById('deck').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();go(current+(e.clientX-r.left<r.width/2?-1:1))});
-addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown'].includes(e.key)){e.preventDefault();go(current+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(current-1)}if(e.key==='Home')go(0);if(e.key==='End')go(slides.length-1)});
-let startX=null;
-addEventListener('touchstart',e=>startX=e.touches[0].clientX,{passive:true});
-addEventListener('touchend',e=>{if(startX===null)return;const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>45)go(current+(dx<0?1:-1));startX=null},{passive:true});
-const initial=parseInt((location.hash.match(/slide-(\d+)/)||[])[1],10);
-go(Number.isFinite(initial)?initial-1:0);
+function fit(){const mobile=innerWidth<=640&&matchMedia('(orientation:portrait)').matches;const pad=innerHeight<=500?8:28,bar=innerHeight<=500?42:60;deck.style.setProperty('--scale',mobile?'1':String(Math.min((innerWidth-pad)/1600,(innerHeight-bar-pad)/900))); }
+slides.forEach((s,i)=>{const b=document.createElement('button');b.className='dot';b.setAttribute('aria-label',(i+1)+'ページ目へ');b.addEventListener('click',()=>go(i));dots.appendChild(b)});
+function go(i,writeHash=true){const newIndex=Math.max(0,Math.min(slides.length-1,i));const backward=newIndex<current;current=newIndex;slides.forEach((s,j)=>{s.classList.toggle('active',j===current);s.classList.toggle('exit',(backward?j>current:j<current));s.inert=j!==current;s.setAttribute('aria-hidden',String(j!==current))});Array.from(dots.children).forEach((b,j)=>{b.classList.toggle('active',j===current);if(j===current)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});count.textContent=(current+1)+' / '+slides.length;progress.style.width=((current+1)/slides.length*100)+'%';prev.disabled=current===0;next.disabled=current===slides.length-1;if(writeHash&&location.hash!=='#slide-'+(current+1))history.replaceState(null,'','#slide-'+(current+1));if(innerWidth<=640&&matchMedia('(orientation:portrait)').matches)window.scrollTo({top:0,behavior:'instant'});}
+function hashIndex(){const n=Number((location.hash.match(/^#slide-(\d+)$/)||[])[1]);return Number.isFinite(n)&&n>=1?n-1:0}
+prev.addEventListener('click',()=>go(current-1));next.addEventListener('click',()=>go(current+1));addEventListener('resize',fit);addEventListener('hashchange',()=>go(hashIndex(),false));
+deck.addEventListener('click',e=>{if(e.target.closest('[data-interactive],a,button,input,select,label'))return;if(window.getSelection()?.toString())return;if(innerWidth<=640&&matchMedia('(orientation:portrait)').matches)return;const r=deck.getBoundingClientRect();go(current+(e.clientX<r.left+r.width/2?-1:1))});
+addEventListener('keydown',e=>{if(e.target.closest?.('input,select,textarea')||((e.key===' '||e.key==='Enter')&&e.target.closest?.('button,a')))return;if(['ArrowRight',' ','PageDown'].includes(e.key)){e.preventDefault();go(current+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(current-1)}else if(e.key==='Home'){e.preventDefault();go(0)}else if(e.key==='End'){e.preventDefault();go(slides.length-1)}else if(e.key.toLowerCase()==='f')fs.click()});
+let touch=null;deck.addEventListener('touchstart',e=>{if(e.target.closest('[data-interactive],a,button,input,select,label')){touch=null;return}touch=[e.touches[0].clientX,e.touches[0].clientY]}, {passive:true});deck.addEventListener('touchend',e=>{if(!touch)return;const x=e.changedTouches[0].clientX-touch[0],y=e.changedTouches[0].clientY-touch[1];if(Math.abs(x)>60&&Math.abs(x)>Math.abs(y)*1.5)go(current+(x<0?1:-1));touch=null},{passive:true});
+if(!document.fullscreenEnabled)fs.hidden=true;fs.addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{} });document.addEventListener('fullscreenchange',()=>{fs.textContent=document.fullscreenElement?'全画面解除':'全画面';fit()});
+const catalog={
+'生成AI':{org:'AI企画サークル（架空）',person:'学生 B（架空）',reason:'生成AIへの関心が一致'},
+'社会課題':{org:'ソーシャル活動研究会（架空）',person:'学生 E（架空）',reason:'社会課題への関心が一致'},
+'エンタメ':{org:'学生クリエイティブ会（架空）',person:'学生 F（架空）',reason:'エンタメへの関心が一致'},
+'地域活性':{org:'地域プロジェクト会（架空）',person:'学生 G（架空）',reason:'地域活性への関心が一致'}};
+function val(id){return document.getElementById(id).value}function put(id,value){document.getElementById(id).textContent=value}
+function renderDemo(){const name=val('demoName'),interest=val('demoInterest'),skill=val('demoSkill'),goal=val('demoGoal'),consent=document.getElementById('demoConsent').checked;put('resultName',name);put('resultAvatar',name.at(-1));put('resultYear',val('demoYear')+' / 個人');put('resultInterest',interest);put('resultSkill',skill);put('resultGoal',goal);
+const target=document.getElementById('resultCandidates');target.replaceChildren();if(!consent){const empty=document.createElement('p');empty.className='candidate';empty.textContent='候補提示に同意していないため、候補を表示しません。';target.append(empty);put('resultNote','プロフィールは作成し、接続候補は表示しない想定です。');return;}
+const data=catalog[interest],org=[data.org,'学生団体',data.reason+' / '+skill+'に関連'],person=[data.person,'個人',data.reason];const items=goal==='活動仲間を探す'?[person,org]:[org,person];for(const [title,type,reason] of items){const card=document.createElement('div');card.className='candidate';const block=document.createElement('div');const strong=document.createElement('strong');strong.textContent=title;const span=document.createElement('span');span.textContent=reason;block.append(strong,span);const t=document.createElement('span');t.className='candidate-type';t.textContent=type;card.append(block,t);target.append(card)}put('resultNote','候補を確認し、双方合意のうえで接続する想定です。')}
+document.getElementById('demoForm').addEventListener('submit',e=>{e.preventDefault();renderDemo()});renderDemo();fit();go(hashIndex(),false);
+})();
 </script>
 </body>
 </html>
